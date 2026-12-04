@@ -548,14 +548,22 @@ n = `r n_distinct(Mentorship$Individual[Mentorship$Type=="Mentorship"], na.rm = 
 ### Funding
 
 ```{r}
-Funding.twentytwenty <- Funding %>% filter(Year.Awarded>=2020)
-Funded.twentytwenty <- Funding %>% filter(Year.Awarded>=2020 & Funding.Status=="Funded")
+Funding.twentytwenty <- Funding %>% 
+  filter(Year.Awarded>=2020) %>% 
+  filter(Funding.Type != "Donation" & Funding.Type!= "In Kind Donations")
+
+Funded.twentytwenty <- Funding %>% 
+  filter(Year.Awarded>=2020 & Funding.Status=="Funded") %>% 
+  filter(Funding.Type != "Donation" & Funding.Type!= "In Kind Donations")
+
+
 ```
 
 
-```{r}
-Total.Funding.twentytwenty <- Funding %>% 
+```{r, eval=FALSE,include=FALSE}
+#Total.Funding.twentytwenty <- Funding %>% 
   filter(Year.Applied>= 2020) %>% 
+  filter(Funding.Type != "Donation" & Funding.Type != "In Kind Donations") %>%
   group_by(Year.Applied) %>% 
   summarize(
     Total.Applied = sum(Amount, na.rm = TRUE),
@@ -565,12 +573,54 @@ Total.Funding.twentytwenty <- Funding %>%
   )
 ```
 
-**Funding Applied and Received Timeline**
 
+
+```{r}
+funding.eligible <- Funding %>%
+  filter(
+    !is.na(Funding.Type),
+    !Funding.Type %in% c("Donation", "In Kind Donations")
+  )
+
+funding.applied <- funding.eligible %>%
+  filter(Year.Applied >= 2020) %>%
+  group_by(Year = Year.Applied) %>%
+  summarize(
+    Total.Applied = sum(Amount, na.rm = TRUE),
+    Grants.Applied.For = n(),
+    .groups = "drop"
+  )
+
+funding.awarded <- funding.eligible %>%
+  filter(Funding.Status == "Funded", Year.Awarded >= 2020) %>%
+  group_by(Year = Year.Awarded) %>%
+  summarize(
+    Total.Funding.Received = sum(Amount, na.rm = TRUE),
+    Grants.Funded = n(),
+    .groups = "drop"
+  )
+
+Total.Funding.twentytwenty <- full_join(
+  funding.applied, funding.awarded, by = "Year"
+) %>%
+  mutate(across(
+    c(Total.Applied, Total.Funding.Received, Grants.Applied.For, Grants.Funded),
+    ~ coalesce(.x, 0)
+  )) %>%
+  arrange(Year)
+```
+
+
+
+
+
+**Funding Applied and Awarded Timeline**
+
+*Not including small donations and in-kind support
 
 ```{r fig.height=6, fig.width=10}
 ggplot(Total.Funding.twentytwenty, 
-       aes(x = Year.Applied)) +
+       aes(x = Year)) +
   annotate(
     "rect",
     xmin = 2024.8,
@@ -606,7 +656,7 @@ ggplot(Total.Funding.twentytwenty,
   geom_text(aes(y = Total.Applied,
                 label = Grants.Applied.For,
                 color = "Total Applied"),
-            vjust = -1.8,
+            vjust = -1.5,
             size = 4,
             show.legend = FALSE) +
   
@@ -621,7 +671,7 @@ ggplot(Total.Funding.twentytwenty,
   geom_text(aes(y = Total.Funding.Received,
                 label = Grants.Funded,
                 color = "Total Awarded"),
-            vjust = 2,
+            vjust = -1.5,
             size = 4,
             show.legend = FALSE) +
   
@@ -643,7 +693,7 @@ ggplot(Total.Funding.twentytwenty,
   ) +
   
   labs(
-    x = "Year Applied",
+    x = "Year",
     y = "Funding Amount",
     color = "",
     caption = "n = number of grants"
@@ -653,6 +703,8 @@ ggplot(Total.Funding.twentytwenty,
 ```
 
 **Funding Year and Source**
+
+*Not including small donations and in-kind support
 
 ```{r fig.height=6, fig.width=10}
 Grant.Counts <- Funded.twentytwenty %>%
@@ -708,6 +760,16 @@ ggplot(Funded.twentytwenty,
     labels = label_dollar(),
     expand = expansion(mult = c(0, 0.12))
   ) +
+  scale_fill_manual(
+  values = c(
+    "#FFA500",
+    "#A020F0",
+    "#F564E3",
+    "#00BFC4",
+    "#7CAE00",
+    "#619CFF" 
+    )
+  ) +
   labs(
     x = "Year Awarded",
     y = "Funding Amount ($)",
@@ -718,11 +780,13 @@ ggplot(Funded.twentytwenty,
 
 **Funded Project Duration Timeline**
 
+*Not including small donations and in-kind support
 
-```{r fig.height=6, fig.width=10}
+```{r fig.height=6, fig.width=10, warnings=FALSE}
 Grant.Timeline <- Funding %>%
-  filter(Year.Awarded>=2020 & Funding.Type!="In Kind Donations") %>%
+  filter(Year.Awarded>=2020) %>%
   filter(Funding.Status == "Funded") %>%
+  filter(Funding.Type != "Donation" & Funding.Type!= "In Kind Donations" & Funding.Type != "Outreach Grant") %>%
   mutate(
     Start.Year = Start.Date,
     End.Year = Start.Date + Project.Duration.Years,
@@ -734,9 +798,7 @@ Grant.Timeline <- Funding %>%
     Grant.ID = fct_inorder(Grant.ID),
     y = row_number()
   )
-
 ggplot(Grant.Timeline) +
- 
   annotate(
     "rect",
     xmin = 2024.83,
@@ -746,16 +808,12 @@ ggplot(Grant.Timeline) +
     fill = "grey80",
     alpha = 0.4
   ) +
-  
-   geom_vline(
+  geom_vline(
     xintercept = 2026.9,
     linetype = "dashed",
     linewidth = 0.8,
     color = "grey"
   ) +
-  
-  
-  
   annotate(
     "text",
     x = 2027,
@@ -770,8 +828,6 @@ ggplot(Grant.Timeline) +
     label = "Postdoc",
     size = 4
   ) +
-  
-   
   geom_rect(
     aes(
       xmin = Start.Year,
@@ -783,7 +839,6 @@ ggplot(Grant.Timeline) +
     ),
    linewidth = 0.5
   ) +
-  
   geom_text(
     aes(
       x = (Start.Year + End.Year) / 2,
@@ -807,6 +862,14 @@ scale_color_manual(
     "Co-PI" = "white"
   )
 )+  
+  scale_fill_manual(
+  values = c(
+    "orange",
+    "purple",
+    "#00BFC4",
+    "#7CAE00"
+    )
+  ) +
   labs(
     x = "Year",
     y = NULL,
