@@ -5,16 +5,16 @@ subtitle: "WSU Urban Forest Health Lab,\n\nPuyallup Research and Extension Cente
   \n\nWashington State University, \n\n2606 West Pioneer, Puyallup, WA, 98371-4998
   \n\nhttps://jmhulbert.github.io \n\n1-541-908-5129 \n\nhulbe@wsu.edu\n\n[Curriculum Vitae PDF](https://jmhulbert.github.io/hulbert-cv.pdf)"
 output:
+  pdf_document:
+    pandoc_args: !expr c(paste0("--lua-filter=", normalizePath("italicize_pathogens.lua")))
+    toc: yes
+    toc_depth: 5
   html_document:
     css: style.css
     pandoc_args: !expr c(paste0("--lua-filter=", normalizePath("italicize_pathogens.lua")))
     toc: yes
     toc_depth: 5
     toc_float: yes
-  pdf_document:
-    pandoc_args: !expr c(paste0("--lua-filter=", normalizePath("italicize_pathogens.lua")))
-    toc: yes
-    toc_depth: 5
 ---
 
 ```{r setup, include=FALSE}
@@ -23,7 +23,7 @@ knitr::opts_chunk$set(echo = FALSE)
 
 ```{r include=FALSE, eval=FALSE}
 ## change styles in style.css
-## knit to html, then rename hulbert-cv.html to index.html - then committ, push to github
+## knit to html, then rename hulbert-cv.html to index.html - then commit, push to github
 ## to update from google sheet <- delete hulbert-cv_cache folder then re-knit.
 ```
 
@@ -124,6 +124,11 @@ fmt <- if (knitr::is_latex_output()) "latex" else "html"
 
 ## Publications
 
+```{r, echo=FALSE, warning=FALSE}
+Publications <- Publications %>% arrange(desc(as.numeric(as.character(Year))))
+```
+
+
 ### Peer Reviewed
 
 `r paste0("- ", Publications$Year[Publications$Type=="Peer-Reviewed Manuscript"],"."," ", Publications$Publication[Publications$Type=="Peer-Reviewed Manuscript"], collapse = "\n")`
@@ -170,7 +175,7 @@ funding.summary <- Funding %>% filter(Funding.Type!="In Kind Donations") %>%
     .groups = "drop"
   ) %>% arrange(desc(Total)) %>%
  bind_rows(
-    Funding %>%
+    Funding %>% filter(Funding.Type!="In Kind Donations") %>%
       summarize(
         Funding.Type = "Total",
         n = n(),
@@ -245,8 +250,12 @@ Active.Extramural.Agreement <- Active %>% filter(Funding.Type=="Extramural Agree
 Active.Internal <- Active %>% filter(Funding.Type=="Internal Grant")
 Active.Philanthropy <- Active %>% filter(Funding.Type=="Philanthropy")
 ```
+
+
+```{r, eval=FALSE}
 #### Upcoming
 `r paste0("- ", Upcoming$Amount,"."," ", Upcoming$Role,"."," ", Upcoming$Year.Awarded,"."," ", Upcoming$Source,"."," ",Upcoming$Title,".",  collapse = "\n")`
+```
 
 #### Active Extramural Grants
 
@@ -348,12 +357,12 @@ Teaching.Experience <- Teaching.Experience %>% arrange(desc(Year))
 
 ### Courses prepared to teach
 
-`r paste0("- ", Courses$Topic, ".", collapse = "\n")`
+`r paste(c(head(Courses$Topic, 1), tolower(Courses$Topic[-1])), collapse = ", ")`
 
 ## Event Organization
 n= `r nrow(Event.Org)`
 
-`r paste0("- ",  Event.Org$Year, ". ",  Event.Org$Title, ".",  if_else(!is.na(Event.Org$Number.of.Participants) & Event.Org$Number.of.Participants > 0, paste0(" ", Event.Org$Number.of.Participants, " Participants."),""  ),  collapse = "\n")`
+`r paste0("- ",  Event.Org$Year, ". ",  Event.Org$Event.Type, "."," ", Event.Org$Title, ".",  if_else(!is.na(Event.Org$Number.of.Participants) & Event.Org$Number.of.Participants > 0, paste0(" ", Event.Org$Number.of.Participants, " Participants."),""  ),  collapse = "\n")`
 
 ## Presentations
 
@@ -413,11 +422,11 @@ n= `r nrow(Presentations  %>%  filter(Presentation.Type.Simplified %in% c("Confe
 
 `r paste0("- ", Presentations %>%  filter(Presentation.Type.Simplified %in% c("Conference", "Symposia")) %>%  arrange(desc(Year)) %>%   pull(Year), ". ", Presentations %>%   filter(Presentation.Type.Simplified %in% c("Conference", "Symposia")) %>%   arrange(desc(Year)) %>%   pull(Title),collapse = "\n")`
 
-### 2025 Presentations
-n= `r nrow(Presentations %>% filter(Year==2025))`
+### 2026 Presentations
+n= `r nrow(Presentations %>% filter(Year==2026))`
 
 
-`r paste0("- ", Presentations %>%  filter(Year==2025) %>%  pull(Year), ". ", Presentations %>%  filter(Year==2025) %>% pull(Title),collapse = "\n")`
+`r paste0("- ", Presentations %>%  filter(Year==2026) %>%  pull(Year), ". ", Presentations %>%  filter(Year==2026) %>% pull(Title),collapse = "\n")`
 
 ## Engagement
 
@@ -469,32 +478,37 @@ kable(
 ```
 
 
-### 2025 Engagement Activities
+### 2026 Engagement Activities
 
-#### 2025 Youth Engagement Activities
-n= `r nrow(Engagement %>%  filter(Year==2025 & Engagement.Activity=="Youth Engagement"))`
+#### 2026 Youth Engagement Activities
+n= `r nrow(Engagement %>%  filter(Year==2026 & Engagement.Activity=="Youth Engagement"))`
 
-`r paste0("- ", Engagement %>%  filter(Year==2025 & Engagement.Activity=="Youth Engagement") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2025  & Engagement.Activity=="Youth Engagement") %>% pull(Event),".", collapse = "\n")`
+`r paste0("- ", Engagement %>%  filter(Year==2026 & Engagement.Activity=="Youth Engagement") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2026  & Engagement.Activity=="Youth Engagement") %>% pull(Event),".", collapse = "\n")`
 
-#### 2025 Prmomotional Table Events
-n= `r nrow(Engagement %>%  filter(Year==2025 & Engagement.Activity=="Promotional Table Events"))`
+#### 2026 Promotional Table Events
+n= `r nrow(Engagement %>%  filter(Year==2026 & Engagement.Activity=="Promotional Table Events"))`
 
-`r paste0("- ", Engagement %>%  filter(Year==2025 & Engagement.Activity=="Promotional Table Events") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2025  & Engagement.Activity=="Promotional Table Events") %>% pull(Event),".", collapse = "\n")`
+`r paste0("- ", Engagement %>%  filter(Year==2026 & Engagement.Activity=="Promotional Table Events") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2026  & Engagement.Activity=="Promotional Table Events") %>% pull(Event),".", collapse = "\n")`
 
-#### 2025 WSU Puyallup REC Tours
-n= `r nrow(Engagement %>%  filter(Year==2025 & Engagement.Activity=="WSU Puyallup REC Tours"))`
+#### 2026 WSU Puyallup REC Tours
+n= `r nrow(Engagement %>%  filter(Year==2026 & Engagement.Activity=="WSU Puyallup REC Tours"))`
 
-`r paste0("- ", Engagement %>%  filter(Year==2025 & Engagement.Activity=="WSU Puyallup REC Tours") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2025  & Engagement.Activity=="WSU Puyallup REC Tours") %>% pull(Event),".", collapse = "\n")`
+`r paste0("- ", Engagement %>%  filter(Year==2026 & Engagement.Activity=="WSU Puyallup REC Tours") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2026  & Engagement.Activity=="WSU Puyallup REC Tours") %>% pull(Event),".", collapse = "\n")`
 
-#### 2025 Training Events
-n= `r nrow(Engagement %>%  filter(Year==2025 & Engagement.Activity=="Training Event"))`
+#### 2026 Training Events
+n= `r nrow(Engagement %>%  filter(Year==2026 & Engagement.Activity=="Training Event"))`
 
-
-`r paste0("- ", Engagement %>%  filter(Year==2025 & Engagement.Activity=="Training Event") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2025  & Engagement.Activity=="Training Event") %>% pull(Event),".", collapse = "\n")`
+`r paste0("- ", Engagement %>%  filter(Year==2026 & Engagement.Activity=="Training Event") %>%  pull(Year), ". ", Engagement %>%  filter(Year==2026  & Engagement.Activity=="Training Event") %>% pull(Event),".", collapse = "\n")`
 
 ## Mentorship and Supervision
 
-`r paste0("- ", Mentorship %>% arrange(desc(Year)) %>%   pull(Year), "."," ", Mentorship$Individual, " ", Mentorship$Type.of.Mentorship,".", collapse = "\n")`
+```{r}
+Mentorship <- Mentorship %>% arrange(desc(Year))
+```
+
+n = `r n_distinct(Mentorship$Individual[Mentorship$Type=="Mentorship"], na.rm = TRUE)` students mentored and `r n_distinct(Mentorship$Individual[Mentorship$Type=="Supervision"], na.rm = TRUE)` employees supervised.
+
+`r paste0("- ", Mentorship %>%   pull(Year), "."," ", Mentorship$Individual,",", " ", Mentorship$Role,",", " ", Mentorship$Schedule,","," ", Mentorship$University,",", " ", Mentorship$Type.of.Mentorship,".", collapse = "\n")`
 
 ### Mentorship Outcomes
 
@@ -597,16 +611,16 @@ ggplot(Total.Funding.twentytwenty,
             show.legend = FALSE) +
   
   geom_line(aes(y = Total.Funding.Received, 
-                color = "Total Received"),
+                color = "Total Awarded"),
             linewidth = 1.2) +
   
   geom_point(aes(y = Total.Funding.Received, 
-                 color = "Total Received"),
+                 color = "Total Awarded"),
              size = 3) +
   
   geom_text(aes(y = Total.Funding.Received,
                 label = Grants.Funded,
-                color = "Total Received"),
+                color = "Total Awarded"),
             vjust = 2,
             size = 4,
             show.legend = FALSE) +
@@ -614,7 +628,7 @@ ggplot(Total.Funding.twentytwenty,
   scale_color_manual(
     values = c(
       "Total Applied" = "orange",
-      "Total Received" = "purple"
+      "Total Awarded" = "purple"
     )
   ) +
   
@@ -734,7 +748,7 @@ ggplot(Grant.Timeline) +
   ) +
   
    geom_vline(
-    xintercept = 2026.416,
+    xintercept = 2026.9,
     linetype = "dashed",
     linewidth = 0.8,
     color = "grey"
