@@ -506,7 +506,7 @@ n= `r nrow(Engagement %>%  filter(Year==2026 & Engagement.Activity=="Training Ev
 Mentorship <- Mentorship %>% arrange(desc(Year))
 ```
 
-n = `r n_distinct(Mentorship$Individual[Mentorship$Type=="Mentorship"], na.rm = TRUE)` students mentored and `r n_distinct(Mentorship$Individual[Mentorship$Type=="Supervision"], na.rm = TRUE)` employees supervised.
+n = `r n_distinct(Mentorship$Individual[Mentorship$Type=="Mentorship"], na.rm = TRUE)` students mentored (including `r n_distinct(Mentorship$Individual[Mentorship$Student.Status=="Graduate"], na.rm = TRUE) ` graduate students, `r n_distinct(Mentorship$Individual[Mentorship$Type.of.Mentorship=="Capstone Project" | Mentorship$Type.of.Mentorship=="Undergraduate Research"], na.rm = TRUE) ` students conducting undergraduate research or capstones, `r n_distinct(Mentorship$Individual[Mentorship$Student.Status=="High-school"], na.rm = TRUE)` high-school students, `r n_distinct(Mentorship$Individual[Mentorship$Type.of.Mentorship=="Department Program Mentor"], na.rm = TRUE)` students in departmental mentorship programs, and `r n_distinct(Mentorship$Individual[Mentorship$Type.of.Mentorship=="Internship"], na.rm = TRUE) ` students completing summer internships in the WSU Equitable Urban Forest Internship Program) and `r n_distinct(Mentorship$Individual[Mentorship$Type=="Supervision"], na.rm = TRUE)` full-time employees supervised.
 
 `r paste0("- ", Mentorship %>%   pull(Year), "."," ", Mentorship$Individual,",", " ", Mentorship$Role,",", " ", Mentorship$Schedule,","," ", Mentorship$University,",", " ", Mentorship$Type.of.Mentorship,".", collapse = "\n")`
 
